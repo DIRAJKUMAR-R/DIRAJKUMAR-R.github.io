@@ -1,0 +1,19 @@
+Screenshots and GIFs for the project cards
+==========================================
+
+Record these on a demo model of your own, not a client job. Crop out the product name, logo,
+title bar and any file paths. Keep each GIF under 10 seconds and about 3 MB
+(ScreenToGif on Windows works well; MP4 is smaller and also works).
+
+1. fitting-engine.gif      Hover a beam face: the preview appears, then click to place a clip angle.
+2. orientation-search.gif  Press the cycle key: the preview steps through poses, valid then invalid.
+3. sloped-beam.gif         Grip a beam to a slope: the fitting re-fits and stays seated.
+4. cuts.png                A plate recessed into a member end, or a clash opening carved in a support.
+5. parametric-plate.png    The Map Framing dialog next to a plate that sized itself to the joint.
+6. fastener.png            Bolts with slotted holes and washers on a connection.
+
+Then add them to the project in portfolio-data.js, for example:
+
+  media: [{ src: "media/fitting-engine.gif", caption: "Hover preview, then placement by face mating." }],
+
+The first item becomes the card's picture; all items show in the project's pop-up.

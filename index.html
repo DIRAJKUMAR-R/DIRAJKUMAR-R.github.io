@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dirajkumar R — .NET Developer · BIM / CAD Geometry</title>
+<!--
+  Interactive portfolio template.
+  Page content is rendered from portfolio-data.js (window.PORTFOLIO). Sections with no data are hidden.
+  The tags below are static on purpose: LinkedIn, WhatsApp and search engines read them without running scripts.
+  After hosting, change og:url and og:image to full https:// addresses (e.g. https://yourname.github.io/og-image.png).
+-->
+<meta name="description" content="Dirajkumar R: .NET developer with 2+ years in BIM software. C#, WPF, 3D geometry and structural steel connection engines. Open to relocation.">
+<meta name="keywords" content=".NET developer, C#, WPF, MVVM, BIM software developer, structural steel detailing, 3D geometry, computational geometry, CAD software, AEC">
+<meta name="author" content="Dirajkumar R">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dirajkumar R — .NET Developer · BIM / CAD Geometry">
+<meta property="og:description" content="2+ years of .NET and BIM. Built the steel-connection engine of a BIM CAD platform. Projects, bug stories and a live 3D demo.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:url" content="">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2563c9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563c9'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EDK%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0efeb; --text: #1b1b1a; --muted: #5f5e5a;
+    --line: #e2e0da; --accent: #2563c9; --accent-soft: rgba(37, 99, 201, .10); --good: #2f855a; --bad: #c0392b;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); --radius: 14px;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212; --surface: #1b1b1b; --surface-2: #242424; --text: #ecebe8; --muted: #a4a29c;
+      --line: #2f2f2d; --accent: #6ea2ff; --accent-soft: rgba(110, 162, 255, .14); --shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212; --surface: #1b1b1b; --surface-2: #242424; --text: #ecebe8; --muted: #a4a29c;
+    --line: #2f2f2d; --accent: #6ea2ff; --accent-soft: rgba(110, 162, 255, .14); --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* nav */
+  nav.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+  nav.top .brand { font-weight: 700; color: var(--text); white-space: nowrap; }
+  nav.top .links { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  nav.top .links a { color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+  nav.top .links a.active, nav.top .links a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px;
+    height: 34px; min-width: 34px; padding: 0 10px; cursor: pointer; font: inherit; font-size: 14px; }
+
+  /* hero */
+  header.hero { padding-top: 72px; padding-bottom: 40px; }
+  .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 0 0 10px; letter-spacing: -.02em; }
+  .hero .title { font-size: clamp(18px, 2.4vw, 22px); color: var(--accent); margin: 0 0 14px; font-weight: 600; }
+  .hero .tagline { font-size: 18px; color: var(--muted); max-width: 680px; margin: 0 0 22px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .hero .photo { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 4px solid var(--surface); box-shadow: var(--shadow); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn:hover { text-decoration: none; filter: brightness(1.05); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 8px 0 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .stat .v { font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+  .stat .l { color: var(--muted); font-size: 14px; }
+
+  /* sections */
+  section { padding: 56px 0 8px; }
+  section h2 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+  section .lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .about p { max-width: 780px; font-size: 17px; }
+
+  /* experience timeline */
+  .timeline { position: relative; padding-left: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-item::before { content: ""; position: absolute; left: -24px; top: 24px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .tl-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tl-head h3 { margin: 0; font-size: 19px; }
+  .tl-head .when { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .tl-item .org { color: var(--accent); font-weight: 600; margin: 2px 0 8px; }
+  details > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; margin-top: 8px; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "+ "; }
+  details[open] > summary::before { content: "− "; }
+  ul.tight { margin: 8px 0 0; padding-left: 20px; }
+  ul.tight li { margin: 4px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  /* filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+  .filter { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px;
+    padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+  .filter.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search { flex: 1; min-width: 180px; max-width: 320px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; }
+
+  /* projects */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .project { display: flex; flex-direction: column; cursor: pointer; transition: transform .15s, border-color .15s; text-align: left; font: inherit; color: inherit; }
+  .project:hover, .project:focus-visible { transform: translateY(-2px); border-color: var(--accent); outline: none; }
+  .project .period { color: var(--muted); font-size: 13px; }
+  .project h3 { margin: 4px 0 8px; font-size: 18px; }
+  .project p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+  .project .more { margin-top: 14px; color: var(--accent); font-weight: 600; font-size: 14px; }
+  .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+  .empty { color: var(--muted); padding: 20px 0; }
+
+  /* case studies */
+  .case { margin-bottom: 12px; padding: 0; overflow: hidden; }
+  .case > summary { padding: 16px 20px; color: var(--text); font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .case > summary::before { color: var(--accent); }
+  .case .body { padding: 0 20px 18px; display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  .case .body div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+  .case .body b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .case .body .s b { color: var(--bad); } .case .body .r b { color: var(--muted); } .case .body .f b { color: var(--good); }
+
+  /* skills */
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .skills h3 { margin: 0 0 10px; font-size: 16px; }
+  .skill { cursor: default; }
+  .skill.hit { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* activity chart */
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 220px; padding: 28px 4px 0; border-bottom: 1px solid var(--line); }
+  .bar { flex: 1; background: var(--line); border-radius: 4px 4px 0 0; position: relative; min-width: 6px; transition: filter .15s; }
+  .bar.hl { background: var(--accent); }
+  .bar:hover, .bar.picked { filter: brightness(.85); outline: 2px solid var(--text); outline-offset: 1px; }
+  .readout { min-height: 22px; margin-top: 10px; font-size: 14px; color: var(--text); font-weight: 600; }
+  .bar span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+  .xlabels { display: flex; gap: 4px; padding: 6px 4px 0; }
+  .xlabels div { flex: 1; font-size: 11px; color: var(--muted); text-align: center; min-width: 6px; white-space: nowrap; overflow: visible; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+  /* education etc */
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .row-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row-item:last-child { border-bottom: 0; }
+  .row-item .sub { color: var(--muted); font-size: 14px; }
+
+  /* contact */
+  .contact { text-align: center; padding: 48px 24px; }
+  .contact h2 { margin-bottom: 8px; }
+  .contact .actions { justify-content: center; margin-top: 18px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0; }
+
+  /* modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center;
+    z-index: 50; padding: 40px 16px; overflow-y: auto; }
+  .modal-bg.open { display: flex; }
+  .modal { max-width: 760px; width: 100%; background: var(--surface); border-radius: var(--radius); padding: 28px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal h3 { margin: 4px 0 6px; font-size: 24px; }
+  .modal h4 { margin: 20px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .modal .close { position: absolute; top: 14px; right: 14px; }
+
+  /* additions: avatar, media, show-all, sketches, process, testimonials */
+  .hero .avatar { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; font-weight: 700;
+    color: #fff; background: linear-gradient(135deg, var(--accent), #12305f); border: 4px solid var(--surface); box-shadow: var(--shadow); letter-spacing: -.02em; }
+  .btn.demo { border-color: var(--accent); color: var(--accent); }
+  .project .thumb { margin: -20px -20px 14px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface-2); }
+  .project .thumb img, .project .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery { display: grid; gap: 12px; margin-top: 16px; }
+  .gallery figure { margin: 0; }
+  .gallery img, .gallery video { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .show-all { display: flex; justify-content: center; margin-top: 18px; }
+  .case .sketch { margin: 0 20px 14px; background: #fbfbf9; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .case .sketch img { width: 100%; max-height: 240px; display: block; }
+  .process { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; counter-reset: step; }
+  .process .card { position: relative; padding-top: 44px; }
+  .process .card::before { counter-increment: step; content: counter(step); position: absolute; top: 14px; left: 20px; width: 24px; height: 24px;
+    border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .process h3 { margin: 0 0 6px; font-size: 16px; }
+  .process p { margin: 0; color: var(--muted); font-size: 15px; }
+  .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .quotes blockquote { margin: 0; font-size: 17px; }
+  .quotes blockquote::before { content: "“"; color: var(--accent); font-size: 40px; line-height: 0; vertical-align: -14px; margin-right: 4px; }
+  .quotes .who { margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .quotes .who b { color: var(--text); }
+
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 720px) {
+    header.hero { padding-top: 40px; padding-bottom: 24px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero .photo, .hero .avatar { width: 110px; height: 110px; order: -1; font-size: 38px; }
+    .case .body { grid-template-columns: 1fr; }
+    .wrap { padding: 0 16px; }
+    nav.top .brand { display: none; }
+    .grid, .skills { grid-template-columns: 1fr; }
+    .xlabels div { font-size: 9px; }
+    .chart, .xlabels { gap: 2px; padding-left: 0; padding-right: 0; }
+    .bar, .xlabels div { min-width: 0; }
+    .bar span, .xlabels .minor { display: none; }
+    .xlabels div { font-size: 11px; }
+    .stat .v { font-size: 26px; }
+    .modal { padding: 22px 18px; }
+    .modal h3 { font-size: 20px; padding-right: 36px; }
+  }
+  @media print {
+    nav.top, .filters, .modal-bg, #themeBtn, .show-all, .btn.demo { display: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+<script src="portfolio-data.js"></script>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top" id="brand"></a>
+  <div class="links" id="navLinks"></div>
+  <button class="icon-btn" id="printBtn" title="Print / save as PDF">PDF</button>
+  <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
+</div></nav>
+
+<main id="top">
+  <header class="hero wrap" id="hero"></header>
+  <div class="wrap" id="statsWrap"></div>
+  <section class="wrap" id="about" data-nav="About"></section>
+  <section class="wrap" id="experience" data-nav="Experience"></section>
+  <section class="wrap" id="projects" data-nav="Projects"></section>
+  <section class="wrap" id="cases" data-nav="Problems solved"></section>
+  <section class="wrap" id="process" data-nav="How I work"></section>
+  <section class="wrap" id="testimonials" data-nav="Recommendations"></section>
+  <section class="wrap" id="skills" data-nav="Skills"></section>
+  <section class="wrap" id="activity" data-nav="Activity"></section>
+  <section class="wrap" id="education" data-nav="Education"></section>
+  <section class="wrap" id="contact" data-nav="Contact"></section>
+</main>
+<footer class="wrap" id="footer"></footer>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+(function () {
+  const D = window.PORTFOLIO || {};
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // `text` allows inline `code` spans and **bold**; everything else is escaped.
+  const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const has = a => Array.isArray(a) ? a.length > 0 : !!a;
+  const hide = id => { const el = document.getElementById(id); if (el) el.remove(); };
+  const chips = (arr, cls = "chip") => (arr || []).map(t => `<span class="${cls}">${esc(t)}</span>`).join("");
+  const p = D.profile || {};
+  // An image, GIF or MP4 from a project's media list. Videos loop silently like a GIF.
+  const mediaTag = (m, thumb) => /\.(mp4|webm)$/i.test(m.src || "")
+    ? `<video src="${esc(m.src)}" muted loop playsinline autoplay${thumb ? "" : " controls"}></video>`
+    : `<img src="${esc(m.src)}" alt="${esc(m.caption || "")}" loading="lazy">`;
+
+  // theme
+  const savedTheme = (() => { try { return localStorage.getItem("pf-theme"); } catch { return null; } })();
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  $("#themeBtn").onclick = () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("pf-theme", document.documentElement.dataset.theme); } catch {}
+  };
+  $("#printBtn").onclick = () => { document.querySelectorAll("details").forEach(d => d.open = true); const m = $("#pMoreBtn"); if (m) m.click(); window.print(); };
+
+  document.title = p.name ? `${p.name} — ${p.title || "Portfolio"}` : "Portfolio";
+  $("#brand").textContent = p.name || "";
+
+  // hero
+  const links = (p.links || []).map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+  $("#hero").innerHTML = `
+    <div class="hero-grid">
+      <div>
+        <h1>${esc(p.name || "Your Name")}</h1>
+        <p class="title">${esc(p.title || "")}</p>
+        <p class="tagline">${rich(p.tagline || "")}</p>
+        <div class="meta">${[p.location, p.availability, p.notice].filter(Boolean).map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>
+        <div class="actions">
+          ${p.email ? `<a class="btn primary" href="mailto:${esc(p.email)}">Contact me</a>` : ""}
+          ${p.demoUrl ? `<a class="btn demo" href="${esc(p.demoUrl)}">▶ Try the 3D demo</a>` : ""}
+          ${p.resumeUrl ? `<a class="btn" href="${esc(p.resumeUrl)}" target="_blank" rel="noopener">Résumé</a>` : ""}
+          ${links}
+        </div>
+      </div>
+      ${p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="${esc(p.name)}">`
+        : p.name ? `<div class="avatar" aria-hidden="true">${esc(p.initials || p.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</div>` : ""}
+    </div>`;
+
+  // stats
+  if (has(D.stats)) {
+    $("#statsWrap").innerHTML = `<div class="stats">${D.stats.map(s =>
+      `<div class="stat reveal"><div class="v" data-count="${esc(s.value)}">${esc(s.value)}</div><div class="l">${esc(s.label)}</div></div>`).join("")}</div>`;
+  }
+
+  // about
+  if (has(D.about)) {
+    $("#about").innerHTML = `<h2>About</h2><div class="about reveal">${D.about.map(t => `<p>${rich(t)}</p>`).join("")}</div>`;
+  } else hide("about");
+
+  // experience
+  if (has(D.experience)) {
+    $("#experience").innerHTML = `<h2>Experience</h2><p class="lead">${esc(D.experienceLead || "")}</p><div class="timeline">${
+      D.experience.map(e => `
+        <div class="tl-item reveal"><div class="card">
+          <div class="tl-head"><h3>${esc(e.role)}</h3><span class="when">${esc(e.start)} – ${esc(e.end || "Present")}</span></div>
+          <div class="org">${esc(e.company)}${e.location ? ` · <span style="color:var(--muted);font-weight:400">${esc(e.location)}</span>` : ""}</div>
+          ${e.summary ? `<div>${rich(e.summary)}</div>` : ""}
+          ${has(e.highlights) ? `<details ${e.open ? "open" : ""}><summary>Highlights (${e.highlights.length})</summary>
+            <ul class="tight">${e.highlights.map(h => `<li>${rich(h)}</li>`).join("")}</ul></details>` : ""}
+          ${has(e.tech) ? `<div class="tags">${chips(e.tech)}</div>` : ""}
+        </div></div>`).join("")}</div>`;
+  } else hide("experience");
+
+  // projects (filter + search + modal)
+  if (has(D.projects)) {
+    const tags = [...new Set(D.projects.flatMap(x => x.tags || []))];
+    let activeTag = "All", query = "";
+    $("#projects").innerHTML = `<h2>Projects</h2><p class="lead">${esc(D.projectsLead || "Click a card for the full story.")}</p>
+      <div class="filters" id="pFilters">
+        ${["All", ...tags].map(t => `<button class="filter${t === "All" ? " on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}
+        <input class="search" id="pSearch" type="search" placeholder="Search projects…" aria-label="Search projects">
+      </div><div class="grid" id="pGrid"></div><div class="show-all" id="pMore"></div>`;
+    let showAll = false;
+    const initial = D.projectsInitial || 0;
+    const draw = () => {
+      const q = query.toLowerCase();
+      let list = D.projects
+        .map((x, i) => ({ x, i }))
+        .filter(({ x }) => activeTag === "All" || (x.tags || []).includes(activeTag))
+        .filter(({ x }) => !q || JSON.stringify(x).toLowerCase().includes(q));
+      // With no filter or search, show only the strongest few until "Show all" is pressed.
+      const limited = initial && !showAll && activeTag === "All" && !q && list.length > initial;
+      const total = list.length;
+      if (limited) list = list.slice(0, initial);
+      $("#pMore").innerHTML = limited ? `<button class="btn" id="pMoreBtn">Show all ${total} projects</button>` : "";
+      if (limited) $("#pMoreBtn").onclick = () => { showAll = true; draw(); };
+      $("#pGrid").innerHTML = list.length ? list.map(({ x, i }) => `
+        <button class="card project" data-i="${i}">
+          ${has(x.media) ? `<div class="thumb">${mediaTag(x.media[0], true)}</div>` : ""}
+          <span class="period">${esc(x.period || "")}${x.featured ? `<span class="badge">Featured</span>` : ""}</span>
+          <h3>${esc(x.title)}</h3>
+          <p>${rich(x.summary || "")}</p>
+          <div class="tags">${chips((x.tech || []).slice(0, 5))}</div>
+          <span class="more">Read case study →</span>
+        </button>`).join("") : `<div class="empty">No projects match.</div>`;
+      document.querySelectorAll("#pGrid .project").forEach(b => b.onclick = () => openProject(D.projects[+b.dataset.i]));
+    };
+    $("#pFilters").addEventListener("click", e => {
+      const b = e.target.closest(".filter"); if (!b) return;
+      activeTag = b.dataset.tag;
+      document.querySelectorAll("#pFilters .filter").forEach(f => f.classList.toggle("on", f === b));
+      draw();
+    });
+    $("#pSearch").addEventListener("input", e => { query = e.target.value; draw(); });
+    draw();
+  } else hide("projects");
+
+  function openProject(x) {
+    const list = (title, arr) => has(arr) ? `<h4>${title}</h4><ul class="tight">${arr.map(t => `<li>${rich(t)}</li>`).join("")}</ul>` : "";
+    const para = (title, t) => t ? `<h4>${title}</h4><p style="margin:0">${rich(t)}</p>` : "";
+    $("#modal").innerHTML = `
+      <button class="icon-btn close" id="mClose" aria-label="Close">✕</button>
+      <span class="period" style="color:var(--muted);font-size:14px">${esc(x.period || "")}${x.role ? " · " + esc(x.role) : ""}</span>
+      <h3>${esc(x.title)}</h3>
+      <p style="color:var(--muted);margin:0">${rich(x.summary || "")}</p>
+      ${has(x.media) ? `<div class="gallery">${x.media.map(m => `<figure>${mediaTag(m)}${m.caption ? `<figcaption>${rich(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
+      ${para("Problem", x.problem)}
+      ${list("What I built", x.approach)}
+      ${para("Outcome", x.outcome)}
+      ${list("Key decisions", x.decisions)}
+      ${has(x.tech) ? `<h4>Tech</h4><div class="tags" style="margin:0">${chips(x.tech)}</div>` : ""}
+      ${x.link ? `<p style="margin-top:20px"><a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.linkLabel || "View project")}</a></p>` : ""}`;
+    $("#modalBg").classList.add("open");
+    document.body.style.overflow = "hidden";
+    $("#mClose").focus();
+    $("#mClose").onclick = closeModal;
+  }
+  function closeModal() { $("#modalBg").classList.remove("open"); document.body.style.overflow = ""; }
+  $("#modalBg").addEventListener("click", e => { if (e.target.id === "modalBg") closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  // case studies
+  if (has(D.caseStudies)) {
+    $("#cases").innerHTML = `<h2>Problems solved</h2><p class="lead">${esc(D.caseStudiesLead || "Symptom → root cause → fix.")}</p>${
+      D.caseStudies.map((c, i) => `
+        <details class="card case reveal"${i === 0 ? " open" : ""}>
+          <summary>${esc(c.title)}</summary>
+          ${c.diagram ? `<div class="sketch"><img src="${esc(c.diagram)}" alt="Sketch: ${esc(c.title)}" loading="lazy"></div>` : ""}
+          <div class="body">
+            <div class="s"><b>Symptom</b>${rich(c.symptom)}</div>
+            <div class="r"><b>Root cause</b>${rich(c.rootCause)}</div>
+            <div class="f"><b>Fix</b>${rich(c.fix)}</div>
+          </div>
+        </details>`).join("")}`;
+  } else hide("cases");
+
+  // how I work
+  if (has(D.process)) {
+    $("#process").innerHTML = `<h2>How I work</h2><p class="lead">${esc(D.processLead || "")}</p>
+      <div class="process">${D.process.map(s => `<div class="card reveal"><h3>${esc(s.title)}</h3><p>${rich(s.text)}</p></div>`).join("")}</div>`;
+  } else hide("process");
+
+  // recommendations
+  if (has(D.testimonials)) {
+    $("#testimonials").innerHTML = `<h2>Recommendations</h2><p class="lead">${esc(D.testimonialsLead || "")}</p>
+      <div class="quotes">${D.testimonials.map(t => `<figure class="card reveal" style="margin:0"><blockquote>${rich(t.quote)}</blockquote>
+        <figcaption class="who"><b>${esc(t.name)}</b>${t.role ? ` · ${esc(t.role)}` : ""}</figcaption></figure>`).join("")}</div>`;
+  } else hide("testimonials");
+
+  // skills (search highlights matching chips)
+  if (has(D.skills)) {
+    $("#skills").innerHTML = `<h2>Skills</h2><p class="lead">${esc(D.skillsLead || "")}</p>
+      <div class="filters"><input class="search" id="sSearch" type="search" placeholder="Find a skill…" aria-label="Find a skill"></div>
+      <div class="skills">${D.skills.map(g => `<div class="card reveal"><h3>${esc(g.group)}</h3>
+        <div class="tags" style="margin:0">${(g.items || []).map(s => `<span class="chip skill">${esc(s)}</span>`).join("")}</div></div>`).join("")}</div>`;
+    $("#sSearch").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".skill").forEach(s => s.classList.toggle("hit", !!q && s.textContent.toLowerCase().includes(q)));
+    });
+  } else hide("skills");
+
+  // activity chart
+  const A = D.activity;
+  if (A && has(A.data)) {
+    const max = Math.max(...A.data.map(d => d.value));
+    const every = Math.ceil(A.data.length / 10);
+    $("#activity").innerHTML = `<h2>${esc(A.title || "Activity")}</h2><p class="lead">${rich(A.caption || "")}</p>
+      <div class="card reveal">
+        <div class="chart">${A.data.map(d => `<div class="bar${d.highlight ? " hl" : ""}" style="height:${(d.value / max * 100).toFixed(1)}%"
+          title="${esc(d.label)}: ${esc(d.value)}">${A.showValues ? `<span>${esc(d.value)}</span>` : ""}</div>`).join("")}</div>
+        <div class="xlabels">${A.data.map((d, i) => `<div>${i % every === 0
+          ? `<span${i % (every * 3) === 0 ? "" : ` class="minor"`}>${esc(d.label)}</span>` : ""}</div>`).join("")}</div>
+        <div class="readout" id="aReadout" aria-live="polite">Tap or hover a bar to see its value.</div>
+        ${has(A.legend) ? `<div class="legend">${A.legend.map(l => `<span><i style="background:${l.highlight ? "var(--accent)" : "var(--line)"}"></i>${esc(l.label)}</span>`).join("")}</div>` : ""}
+      </div>`;
+    // Touch screens have no hover, so a tap (or hover) writes the value below the chart.
+    document.querySelectorAll("#activity .bar").forEach((b, i) => {
+      const show = () => {
+        document.querySelectorAll("#activity .bar").forEach(x => x.classList.toggle("picked", x === b));
+        $("#aReadout").textContent = `${A.data[i].label}: ${A.data[i].value}`;
+      };
+      b.addEventListener("click", show);
+      b.addEventListener("mouseenter", show);
+    });
+  } else hide("activity");
+
+  // education + certifications + achievements
+  const edu = D.education || [], certs = D.certifications || [], ach = D.achievements || [];
+  if (edu.length || certs.length || ach.length) {
+    const block = (title, arr, fn) => arr.length ? `<div class="card reveal"><h3 style="margin:0 0 6px">${title}</h3>${arr.map(fn).join("")}</div>` : "";
+    $("#education").innerHTML = `<h2>Education &amp; credentials</h2><div class="two" style="margin-top:20px">
+      ${block("Education", edu, e => `<div class="row-item"><b>${esc(e.degree)}</b><div class="sub">${esc(e.school)} · ${esc(e.start || "")}${e.end ? " – " + esc(e.end) : ""}</div>${e.details ? `<div>${rich(e.details)}</div>` : ""}</div>`)}
+      ${block("Certifications", certs, c => `<div class="row-item"><b>${esc(c.name)}</b><div class="sub">${esc(c.issuer || "")}${c.year ? " · " + esc(c.year) : ""}</div></div>`)}
+      ${block("Achievements", ach, a => `<div class="row-item">${rich(a)}</div>`)}
+    </div>`;
+  } else hide("education");
+
+  // contact
+  const C = D.contact || {};
+  if (p.email || has(p.links)) {
+    $("#contact").innerHTML = `<div class="card contact reveal"><h2>${esc(C.headline || "Let's talk")}</h2>
+      <p class="lead" style="margin:0 auto">${rich(C.text || "")}</p>
+      <div class="actions">${p.email ? `<a class="btn primary" href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ""}
+      ${p.phone ? `<a class="btn" href="tel:${esc(p.phone)}">${esc(p.phone)}</a>` : ""}${links}</div></div>`;
+  } else hide("contact");
+
+  $("#footer").innerHTML = `© ${new Date().getFullYear()} ${esc(p.name || "")}${D.footerNote ? " · " + rich(D.footerNote) : ""}`;
+
+  // nav built from sections that survived
+  const secs = [...document.querySelectorAll("section[data-nav]")];
+  $("#navLinks").innerHTML = secs.map(s => `<a href="#${s.id}" data-for="${s.id}">${esc(s.dataset.nav)}</a>`).join("");
+  const navObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) document.querySelectorAll("#navLinks a").forEach(a => a.classList.toggle("active", a.dataset.for === e.target.id));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  secs.forEach(s => navObs.observe(s));
+
+  // reveal-on-scroll + count-up stats
+  const countUp = el => {
+    const raw = el.dataset.count, m = raw.match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!m) return;
+    const target = parseFloat(m[2].replace(/,/g, "")), dec = (m[2].split(".")[1] || "").length, t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / 900), v = target * (1 - Math.pow(1 - k, 3));
+      el.textContent = m[1] + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const revObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll("[data-count]").forEach(countUp);
+    revObs.unobserve(e.target);
+  }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => revObs.observe(el));
+})();
+</script>
+</body>
+</html>

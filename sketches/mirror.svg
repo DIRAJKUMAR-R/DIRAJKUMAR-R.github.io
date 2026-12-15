@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect width="640" height="250" fill="#fbfbf9"/>
+<line x1="320" y1="16" x2="320" y2="244" stroke="#d8d6cf" stroke-dasharray="4 4"/>
+<text x="20" y="28" font-size="13" font-weight="700" fill="#c0392b">BEFORE</text>
+<text x="340" y="28" font-size="13" font-weight="700" fill="#2f855a">AFTER</text>
+<g><polygon points="50,60 66,60 66,150 130,150 130,166 50,166" fill="#f1f0ec" stroke="#7a7870" stroke-width="1.8"/><text x="90" y="52" font-size="11" font-weight="400" fill="#7a7870" text-anchor="middle">expected</text><polygon points="260,60 244,60 244,150 180,150 180,166 260,166" fill="#fde8e6" stroke="#c0392b" stroke-width="1.8"/><text x="220" y="52" font-size="11" font-weight="700" fill="#c0392b" text-anchor="middle">rendered</text></g><g transform="translate(320 0)"><polygon points="50,60 66,60 66,150 130,150 130,166 50,166" fill="#f1f0ec" stroke="#7a7870" stroke-width="1.8"/><text x="90" y="52" font-size="11" font-weight="400" fill="#7a7870" text-anchor="middle">expected</text><polygon points="180,60 196,60 196,150 260,150 260,166 180,166" fill="#e6f4ec" stroke="#2f855a" stroke-width="1.8"/><text x="220" y="52" font-size="11" font-weight="700" fill="#2f855a" text-anchor="middle">rendered</text></g>
+<text x="20" y="222" font-size="12" fill="#7a7870">The custom-matrix path already skips the mirror;</text><text x="20" y="237" font-size="12" fill="#7a7870">an extra flip was added.</text><text x="340" y="222" font-size="12" fill="#7a7870">Removed the extra mirror instead of forcing the</text><text x="340" y="237" font-size="12" fill="#7a7870">check to pass.</text>
+</svg>

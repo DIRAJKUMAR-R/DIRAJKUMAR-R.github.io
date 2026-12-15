@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D connection demo: clip angles, bolts and filters — Dirajkumar R</title>
+<meta name="description" content="Interactive demo: clip angles placed on a steel beam by face mating, an orientation search that ranks every pose, bolts with grip and length, and view, selection and colour filters.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563c9'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EDK%3C/text%3E%3C/svg%3E">
+<!--
+  A small, self-contained demo written for this portfolio. It is NOT code from any employer.
+  No libraries: a tiny z-buffer renderer on a 2D canvas, so the page also works offline.
+-->
+<style>
+  :root { --bg:#f7f7f5; --surface:#fff; --text:#1b1b1a; --muted:#5f5e5a; --line:#e2e0da; --accent:#2563c9; --good:#2f855a; --bad:#c0392b;
+    --font:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  :root[data-theme="dark"] { --bg:#121212; --surface:#1b1b1b; --text:#ecebe8; --muted:#a4a29c; --line:#2f2f2d; --accent:#6ea2ff; --good:#5fbf8a; --bad:#ff7a6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  header a { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage { position: relative; min-height: 0; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas.hovering { cursor: copy; }
+  .hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 4px 8px; border-radius: 6px; pointer-events: none; }
+  aside { min-width: 0; border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; background: var(--surface); }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+  aside h2:first-child { margin-top: 0; }
+  ol.steps { margin: 0; padding-left: 20px; } ol.steps li { margin: 3px 0; }
+  .cands { display: grid; gap: 6px; }
+  .cand { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; }
+  .cand.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .cand .n { font-weight: 700; color: var(--muted); }
+  .cand .st { font-weight: 700; font-size: 12px; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=range] { width: 100%; }
+  .flash { animation: fl .9s; } @keyframes fl { from { background: color-mix(in srgb, var(--accent) 20%, transparent); } }
+  .grp { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 10px; font-size: 14px; }
+  .grp label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .sub { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  select { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+  .bolt-info { margin-top: 10px; font-size: 13.5px; }
+  .bolt-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .bolt-row .muted { grid-column: 1 / -1; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 3px 0 8px; vertical-align: middle; }
+  kbd { font: 12px/1 var(--font); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 52vh auto; height: auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="index.html">← Portfolio</a>
+    <h1>Clip angles, bolts and filters · connection demo</h1>
+  </header>
+  <div class="stage">
+    <canvas id="cv" aria-label="3D view of a steel beam framing into a column"></canvas>
+    <div class="hint">Drag to orbit · scroll or pinch to zoom</div>
+  </div>
+  <aside>
+    <h2>Try it</h2>
+    <ol class="steps">
+      <li>Point at the <b>side of the beam web</b>, near the column. A preview appears.</li>
+      <li>Press <kbd>Space</kbd> or <b>Next pose</b> to step through the ranked poses.</li>
+      <li>Click (or tap) to place it. Add one on the other side too.</li>
+      <li>Move the beam with the slider: placed angles and their bolts re-fit and keep their pose.</li>
+      <li>Click a <b>bolt</b> to see its size, grip and length. Use <b>Filters</b> to hide parts or colour by validity.</li>
+    </ol>
+
+    <h2 id="candTitle">Candidate poses</h2>
+    <div class="cands" id="cands"><div class="muted">Point at the beam web to start the search.</div></div>
+    <p class="muted" id="why" style="margin:8px 0 0"></p>
+    <div class="bolt-info" id="boltInfo"></div>
+
+    <h2>Controls</h2>
+    <div class="row">
+      <button class="primary" id="bNext">Next pose <kbd>Space</kbd></button>
+      <button id="bAuto">Best pose</button>
+      <button id="bDel">Delete selected</button>
+      <button id="bClear">Clear all</button>
+    </div>
+    <label class="muted" style="display:block;margin-top:14px">Beam elevation: <b id="ybVal"></b></label>
+    <input type="range" id="yb" min="1500" max="2100" step="10" value="1800">
+
+    <h2>Filters</h2>
+    <div class="sub">Show</div>
+    <div class="grp">
+      <label><input type="checkbox" data-view="column" checked> Column</label>
+      <label><input type="checkbox" data-view="beam" checked> Beam</label>
+      <label><input type="checkbox" data-view="angle" checked> Clip angles</label>
+      <label><input type="checkbox" data-view="bolt" checked> Bolts</label>
+    </div>
+    <div class="sub">Can select</div>
+    <div class="grp">
+      <label><input type="checkbox" data-pick="angle" checked> Clip angles</label>
+      <label><input type="checkbox" data-pick="bolt" checked> Bolts</label>
+    </div>
+    <div class="sub">Colour by</div>
+    <div class="grp">
+      <label><input type="radio" name="colorBy" value="type" checked> Part type</label>
+      <label><input type="radio" name="colorBy" value="valid"> Validity</label>
+      <label><input type="radio" name="colorBy" value="side"> Connection side</label>
+    </div>
+    <div class="muted" id="legend"></div>
+
+    <h2>Bolts</h2>
+    <div class="row" style="align-items:center">
+      <label class="muted">Size <select id="bSize"><option>M16</option><option selected>M20</option><option>M24</option></select></label>
+      <label class="muted">Per leg <select id="bCount"><option value="2">2</option><option value="3" selected>3</option></select></label>
+    </div>
+    <p class="muted" id="boltTotal" style="margin:8px 0 0"></p>
+
+    <h2>How it works</h2>
+    <p class="muted" style="margin:0">The angle's first leg is seated flush on the web. The search then rolls the part in 90° steps about the web normal. For each pose it ray-casts from the second leg's outer face to faces pointing back at it, measures the gap and the overlap, and checks for clashes. Poses are ranked: seated first, then smallest gap, then largest overlap. A placed angle stores its chosen pose, so a recompute reproduces it exactly.</p>
+    <p class="muted">Bolts go through the angle leg and whatever it is seated on. The grip is found by walking the plies along the bolt axis; the length is grip + nut + washer + a few threads, rounded up to 5 mm. A leg that is not seated gets no bolts. Two angles back to back share one set of web bolts.</p>
+    <p class="muted">Written from scratch for this portfolio: a tiny z-buffer renderer and the search, in plain JavaScript. It is a simplified sketch of the idea, not production code.</p>
+  </aside>
+</div>
+
+<script>
+(() => {
+  // ---------- theme (shares the portfolio's saved choice) ----------
+  try {
+    const t = localStorage.getItem("pf-theme");
+    if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark";
+  } catch {}
+  const dark = document.documentElement.dataset.theme === "dark";
+
+  // ---------- small vector helpers ----------
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => mul(a, 1 / Math.hypot(...a));
+
+  // ---------- model (mm). Column flange face at x = 150; beam starts 15 mm clear of it. ----------
+  const COL = { d: 300, bf: 300, tf: 20, tw: 12, y0: 300, y1: 3300 };
+  const BEAM = { x0: 165, x1: 1700, d: 400, bf: 180, tf: 16, tw: 10 };
+  const ANG = { leg: 100, t: 10, len: 250 };            // L100x100x10, 250 long
+  const PIVOT_X = BEAM.x0 - 15 + ANG.leg / 2;           // roll pivot: middle of the seated leg
+  const DIRS = [[-1, 0, 0], [0, 1, 0], [1, 0, 0], [0, -1, 0]];
+  const DIR_NAME = ["heel toward column", "heel up", "heel away from column", "heel down"];
+  const steel = dark ? [150, 156, 166] : [176, 182, 192];
+  const beamCol = dark ? [128, 146, 170] : [160, 178, 204];
+
+  const box = (min, max, color, tag) => ({ min, max, color, tag, cat: tag.startsWith("column") ? "column" : "beam" });
+  function structure(yb) {
+    const c = COL, b = BEAM, hd = b.d / 2;
+    return [
+      box([c.d / 2 - c.tf, c.y0, -c.bf / 2], [c.d / 2, c.y1, c.bf / 2], steel, "column flange"),
+      box([-c.d / 2, c.y0, -c.bf / 2], [-c.d / 2 + c.tf, c.y1, c.bf / 2], steel, "column flange"),
+      box([-c.d / 2 + c.tf, c.y0, -c.tw / 2], [c.d / 2 - c.tf, c.y1, c.tw / 2], steel, "column web"),
+      box([b.x0, yb + hd - b.tf, -b.bf / 2], [b.x1, yb + hd, b.bf / 2], beamCol, "beam top flange"),
+      box([b.x0, yb - hd, -b.bf / 2], [b.x1, yb - hd + b.tf, b.bf / 2], beamCol, "beam bottom flange"),
+      box([b.x0, yb - hd + b.tf, -b.tw / 2], [b.x1, yb + hd - b.tf, b.tw / 2], beamCol, "web"),
+    ];
+  }
+
+  // Boxes of a clip angle: leg A seated on the web (side = +1 or -1), leg B at the heel end of direction h.
+  function angleBoxes(yb, dy, side, h) {
+    const P = [PIVOT_X, yb + dy, 0], hp = [-h[1], h[0], 0];
+    const z0 = side * BEAM.tw / 2, tz = side * ANG.t, lz = side * ANG.leg, L = ANG.leg / 2, W = ANG.len / 2;
+    const aabb = (a0, a1, b0, b1, za, zb) => {
+      const pts = [];
+      for (const a of [a0, a1]) for (const b of [b0, b1]) for (const z of [za, zb])
+        pts.push([P[0] + a * h[0] + b * hp[0], P[1] + a * h[1] + b * hp[1], z]);
+      return [[0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))), [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])))];
+    };
+    const A = aabb(-L, L, -W, W, z0, z0 + tz), B = aabb(L - ANG.t, L, -W, W, z0, z0 + lz);
+    // ray from the middle of leg B's outer face, along h
+    const Q = [P[0] + L * h[0], P[1] + L * h[1], z0 + lz / 2];
+    return { legs: [A, B], Q, legB: B };
+  }
+
+  const overlap1 = (a0, a1, b0, b1) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+  const boxesClash = (a, b, e = 0.5) => [0, 1, 2].every(i => a[0][i] < b.max[i] - e && a[1][i] > b.min[i] + e);
+
+  // The orientation search: evaluate every roll, rank them.
+  function evalPose(S, yb, dy, side, hi) {
+      const h = DIRS[hi];
+      const g = angleBoxes(yb, dy, side, h);
+      const ax = h.findIndex(v => v !== 0), sgn = h[ax];
+      const o1 = (ax + 1) % 3, o2 = (ax + 2) % 3;
+      let best = null;
+      for (const b of S) {
+        // target face of b whose normal is anti-parallel to h
+        const plane = sgn > 0 ? b.min[ax] : b.max[ax];
+        const t = (plane - g.Q[ax]) * sgn;
+        if (t < -0.5) continue;
+        if (g.Q[o1] < b.min[o1] || g.Q[o1] > b.max[o1] || g.Q[o2] < b.min[o2] || g.Q[o2] > b.max[o2]) continue;
+        if (!best || t < best.t) {
+          const area = (g.legB[1][o1] - g.legB[0][o1]) * (g.legB[1][o2] - g.legB[0][o2]);
+          const ov = overlap1(g.legB[0][o1], g.legB[1][o1], b.min[o1], b.max[o1]) * overlap1(g.legB[0][o2], g.legB[1][o2], b.min[o2], b.max[o2]) / area;
+          best = { t: Math.max(0, t), b, ov };
+        }
+      }
+      const clash = S.find(b => g.legs.some(l => boxesClash(l, b)));
+      const gap = best ? Math.round(best.t) : null;
+      const seated = !!best && best.t <= 2 && best.ov >= 0.5 && !clash;
+      let reason;
+      if (clash) reason = `clashes with the ${clash.tag}`;
+      else if (!best) reason = "second leg faces nothing";
+      else if (!seated) reason = `${gap} mm gap to the ${best.b.tag}`;
+      else reason = `seated on the ${best.b.tag}`;
+      const hit = best ? add(g.Q, mul(h, best.t)) : null;
+      return { hi, h, g, gap, ov: best ? best.ov : 0, clash: !!clash, seated, reason, hit, target: best ? best.b : null };
+  }
+  function search(yb, dy, side) {
+    const S = structure(yb);
+    const out = DIRS.map((h, hi) => evalPose(S, yb, dy, side, hi));
+    const score = c => (c.seated ? 0 : c.clash ? 3 : c.gap === null ? 2 : 1);
+    return out.sort((a, b) => score(a) - score(b) || (a.gap ?? 1e9) - (b.gap ?? 1e9) || b.ov - a.ov);
+  }
+
+  // ---------- state ----------
+  let yb = 1800;
+  const placed = [];            // { side, dy, hi } — hi is stored, so recomputes reproduce the pose exactly
+  let selected = -1;
+  let ghost = null;             // { side, dy, k }  k = position in the ranked list
+  let ghostK = 0;
+  // ---------- bolts ----------
+  // hr = head/nut radius across corners, hh = head height, nh = nut height (mm)
+  const BOLT = { M16: { d: 16, hr: 13.9, hh: 10, nh: 13 }, M20: { d: 20, hr: 17.3, hh: 13, nh: 16 }, M24: { d: 24, hr: 20.8, hh: 15, nh: 19 } };
+  const GAUGE = 55, PITCH = 75;
+  let boltSize = "M20", boltCount = 3;
+  // Bolt groups of placed angle f: one through the web, one through whatever the second leg is seated on.
+  function boltGroups(f, idx) {
+    const S = structure(yb), c = evalPose(S, yb, f.dy, f.side, f.hi), b = BOLT[boltSize];
+    const h = c.h, hp = [-h[1], h[0], 0], P = [PIVOT_X, yb + f.dy, 0], Lh = ANG.leg / 2;
+    const rows = boltCount === 2 ? [-PITCH / 2, PITCH / 2] : [-PITCH, 0, PITCH];
+    const at = (a, r, z) => [P[0] + a * h[0] + r * hp[0], P[1] + a * h[1] + r * hp[1], z];
+    const groups = [];
+    // An angle on the other side in the same spot shares the web bolts; the +z angle owns them.
+    const twin = placed.findIndex((o, j) => j !== idx && o.side === -f.side && o.hi === f.hi && Math.abs(o.dy - f.dy) < 1);
+    if (!(twin >= 0 && f.side < 0)) {
+      const grip = ANG.t + BEAM.tw + (twin >= 0 ? ANG.t : 0);
+      groups.push({ name: twin >= 0 ? "beam web, both angles" : "beam web", grip,
+        bolts: rows.map(r => ({ start: at(Lh - GAUGE, r, f.side * (BEAM.tw / 2 + ANG.t)), dir: [0, 0, -f.side] })) });
+    }
+    if (c.seated && c.target) {
+      const ax = h.findIndex(v => v !== 0);
+      groups.push({ name: c.target.tag, grip: ANG.t + (c.target.max[ax] - c.target.min[ax]),
+        bolts: rows.map(r => ({ start: at(Lh - ANG.t, r, f.side * (BEAM.tw / 2 + GAUGE)), dir: h })) });
+    }
+    for (const g of groups) {
+      g.length = Math.ceil((g.grip + b.nh + 4 + 6) / 5) * 5;     // grip + nut + washer + ~3 threads, rounded up to 5 mm
+      g.label = `${g.bolts.length} × ${boltSize} × ${g.length}`;
+    }
+    return groups;
+  }
+  function boltBox(bt, grip) {
+    const b = BOLT[boltSize], p0 = sub(bt.start, mul(bt.dir, b.hh)), p1 = add(bt.start, mul(bt.dir, grip + b.nh + 6));
+    return [[0, 1, 2].map(i => Math.min(p0[i], p1[i]) - (bt.dir[i] ? 0 : b.hr)), [0, 1, 2].map(i => Math.max(p0[i], p1[i]) + (bt.dir[i] ? 0 : b.hr))];
+  }
+
+  // ---------- filters ----------
+  const view = { column: true, beam: true, angle: true, bolt: true };   // what is drawn
+  const pickable = { angle: true, bolt: true };                          // what a click can select
+  let colorBy = "type";                                                   // type | valid | side
+  let selKind = "angle";                                                  // what is selected: the angle or its bolts
+
+  const cam = { yaw: 0.8, pitch: 0.3, dist: 1900, target: [330, 1780, 0] };
+
+  // ---------- renderer: z-buffer rasterizer with depth-correct outlines ----------
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, img, px, zb, F;
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const r = cv.getBoundingClientRect();
+    W = Math.max(50, Math.round(r.width * dpr)); H = Math.max(50, Math.round(r.height * dpr));
+    cv.width = W; cv.height = H;
+    img = ctx.createImageData(W, H); px = new Uint32Array(img.data.buffer); zb = new Float32Array(W * H);
+    F = Math.min(W, H * 1.4) * 1.1;
+    draw();
+  }
+  let eye, fw, rt, up;
+  function setCamera() {
+    const { yaw, pitch, dist, target } = cam;
+    eye = add(target, [dist * Math.cos(pitch) * Math.sin(yaw), dist * Math.sin(pitch), dist * Math.cos(pitch) * Math.cos(yaw)]);
+    fw = norm(sub(target, eye)); rt = norm(cross(fw, [0, 1, 0])); up = cross(rt, fw);
+  }
+  function project(p) {
+    const d = sub(p, eye), z = dot(d, fw);
+    if (z < 20) return null;
+    return { x: W / 2 + dot(d, rt) / z * F, y: H / 2 - dot(d, up) / z * F, iz: 1 / z };
+  }
+  const pack = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+  const L = norm([0.45, 0.8, 0.55]);
+  const edgeCol = dark ? [20, 20, 20] : [40, 40, 38];
+  const bgCol = dark ? [18, 18, 18] : [247, 247, 245];
+
+  function tri(a, b, c, col, alpha, mask, write) {
+    const area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    if (Math.abs(area) < 1e-6) return;
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x))), x1 = Math.min(W - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y))), y1 = Math.min(H - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
+    const h0 = Math.abs(area) / Math.hypot(c.x - b.x, c.y - b.y), h1 = Math.abs(area) / Math.hypot(a.x - c.x, a.y - c.y), h2 = Math.abs(area) / Math.hypot(b.x - a.x, b.y - a.y);
+    const ew = 1.1 * dpr, fill = pack(...col), edge = pack(...edgeCol);
+    for (let y = y0; y <= y1; y++) {
+      const py = y + 0.5;
+      for (let x = x0; x <= x1; x++) {
+        const qx = x + 0.5;
+        const w0 = ((b.x - qx) * (c.y - py) - (b.y - py) * (c.x - qx)) / area;
+        const w1 = ((c.x - qx) * (a.y - py) - (c.y - py) * (a.x - qx)) / area;
+        const w2 = 1 - w0 - w1;
+        if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+        const iz = w0 * a.iz + w1 * b.iz + w2 * c.iz, i = y * W + x;
+        if (iz <= zb[i] * 0.99995) continue;
+        const onEdge = ((mask & 1) && w0 * h0 < ew) || ((mask & 2) && w1 * h1 < ew) || ((mask & 4) && w2 * h2 < ew);
+        if (alpha >= 1) { px[i] = onEdge ? edge : fill; if (write) zb[i] = iz; }
+        else {
+          const src = onEdge ? [col[0] * 0.55, col[1] * 0.55, col[2] * 0.55] : col, k = onEdge ? Math.min(1, alpha * 1.8) : alpha;
+          const d = px[i], dr = d & 255, dg = (d >> 8) & 255, db = (d >> 16) & 255;
+          px[i] = pack((dr + (src[0] - dr) * k) | 0, (dg + (src[1] - dg) * k) | 0, (db + (src[2] - db) * k) | 0);
+        }
+      }
+    }
+  }
+  function drawBox(min, max, color, alpha = 1, write = true) {
+    for (let ax = 0; ax < 3; ax++) for (const s of [0, 1]) {
+      const n = [0, 0, 0]; n[ax] = s ? 1 : -1;
+      const b = (ax + 1) % 3, c = (ax + 2) % 3, v = s ? max[ax] : min[ax];
+      const corner = (pb, pc) => { const p = [0, 0, 0]; p[ax] = v; p[b] = pb; p[c] = pc; return p; };
+      const q = [corner(min[b], min[c]), corner(max[b], min[c]), corner(max[b], max[c]), corner(min[b], max[c])];
+      const ctr = mul(add(q[0], q[2]), 0.5);
+      if (dot(n, sub(ctr, eye)) >= 0) continue;          // back face
+      const P = q.map(project);
+      if (P.some(p => !p)) continue;
+      const k = 0.58 + 0.42 * Math.max(0, dot(n, L));
+      const col = color.map(ch => Math.min(255, ch * k) | 0);
+      tri(P[0], P[1], P[2], col, alpha, 5, write);
+      tri(P[0], P[2], P[3], col, alpha, 3, write);
+    }
+  }
+
+  // Any convex planar polygon (fan-triangulated; only its outer edges are outlined).
+  function drawPoly(V, n, color, alpha = 1, edges = true) {
+    const ctr = mul(V.reduce(add), 1 / V.length);
+    if (dot(n, sub(ctr, eye)) >= 0) return;
+    const P = V.map(project);
+    if (P.some(p => !p)) return;
+    const k = 0.58 + 0.42 * Math.max(0, dot(n, L));
+    const col = color.map(ch => Math.min(255, ch * k) | 0);
+    for (let i = 1; i < P.length - 1; i++)
+      tri(P[0], P[i], P[i + 1], col, alpha, edges ? (1 | (i === P.length - 2 ? 2 : 0) | (i === 1 ? 4 : 0)) : 0, true);
+  }
+  // n-sided prism along unit axis u: hex heads and nuts (n = 6), round-ish shanks (n = 10).
+  function drawPrism(base, u, r, len, n, color, sideEdges = true) {
+    const e1 = norm(cross(u, Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), e2 = cross(u, e1);
+    const ring = o => Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n * Math.PI * 2;
+      return add(o, add(mul(e1, Math.cos(t) * r), mul(e2, Math.sin(t) * r)));
+    });
+    const A = ring(base), B = ring(add(base, mul(u, len)));
+    drawPoly(A.slice().reverse(), mul(u, -1), color);
+    drawPoly(B, u, color);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, nrm = norm(sub(mul(add(A[i], A[j]), 0.5), base));
+      drawPoly([A[i], A[j], B[j], B[i]], nrm, color, 1, sideEdges);
+    }
+  }
+  function drawBolt(bt, grip, color) {
+    const b = BOLT[boltSize];
+    drawPrism(sub(bt.start, mul(bt.dir, b.hh)), bt.dir, b.hr, b.hh, 6, color);                 // head
+    drawPrism(sub(bt.start, mul(bt.dir, 1)), bt.dir, b.d / 2, grip + b.nh + 7, 10, color, false); // shank
+    drawPrism(add(bt.start, mul(bt.dir, grip)), bt.dir, b.hr, b.nh, 6, color);                 // nut
+  }
+
+  const BLUE = dark ? [110, 162, 255] : [37, 99, 201], GREEN = dark ? [95, 191, 138] : [47, 133, 90], RED = dark ? [255, 122, 107] : [192, 57, 43];
+  const ANGLE_COL = dark ? [214, 170, 92] : [196, 140, 52];
+  const BOLT_COL = dark ? [196, 198, 204] : [84, 88, 98];
+  const NEUTRAL = dark ? [98, 98, 96] : [196, 196, 192];
+  const SIDE_A = dark ? [110, 162, 255] : [56, 112, 214], SIDE_B = dark ? [240, 150, 80] : [214, 110, 40];
+  const SEL = dark ? [60, 220, 235] : [0, 170, 200];
+  const angleColor = (f, c) => colorBy === "valid" ? (c.seated ? GREEN : RED) : colorBy === "side" ? (f.side > 0 ? SIDE_A : SIDE_B) : ANGLE_COL;
+  const boltColor = f => colorBy === "side" ? (f.side > 0 ? SIDE_A : SIDE_B).map(v => v * 0.7 | 0) : BOLT_COL;
+  let ranked = null, current = null;
+
+  function draw() {
+    if (!px) return;
+    setCamera();
+    px.fill(pack(...bgCol)); zb.fill(0);
+    // ground grid hint: a thin base plate under the column
+    drawBox([-260, COL.y0 - 20, -260], [260, COL.y0, 260], dark ? [60, 60, 58] : [214, 212, 205]);
+    const S = structure(yb);
+    for (const b of S) if (view[b.cat]) drawBox(b.min, b.max, colorBy === "type" ? b.color : NEUTRAL);
+    placed.forEach((f, i) => {
+      const c = evalPose(S, yb, f.dy, f.side, f.hi), sel = i === selected;
+      if (view.angle) for (const l of c.g.legs) drawBox(l[0], l[1], sel && selKind === "angle" ? SEL : angleColor(f, c));
+      if (view.bolt) for (const g of boltGroups(f, i)) for (const bt of g.bolts) drawBolt(bt, g.grip, sel && selKind === "bolts" ? SEL : boltColor(f));
+    });
+    // ghost (transparent, no depth write)
+    current = null;
+    if (ghost) {
+      ranked = search(yb, ghost.dy, ghost.side);
+      current = ranked[ghostK % ranked.length];
+      for (const l of current.g.legs) drawBox(l[0], l[1], current.seated ? BLUE : RED, 0.5, false);
+    } else if (selected >= 0) {
+      const f = placed[selected];
+      ranked = search(yb, f.dy, f.side);
+      current = ranked.find(c => c.hi === f.hi);
+    } else ranked = null;
+    ctx.putImageData(img, 0, 0);
+    // ray-cast overlay for the current pose
+    if (current) {
+      const a = project(current.g.Q), b = current.hit && project(current.hit);
+      ctx.save();
+      ctx.lineWidth = 2 * dpr; ctx.font = `600 ${12 * dpr}px Segoe UI, Arial, sans-serif`;
+      if (a) { ctx.fillStyle = `rgb(${(current.seated ? GREEN : RED).join(",")})`; ctx.beginPath(); ctx.arc(a.x, a.y, 4 * dpr, 0, 7); ctx.fill(); }
+      if (a && b) {
+        ctx.strokeStyle = ctx.fillStyle; ctx.setLineDash([6 * dpr, 4 * dpr]);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.fillText(current.gap === 0 ? "gap 0 mm" : `gap ${current.gap} mm`, (a.x + b.x) / 2 + 8 * dpr, (a.y + b.y) / 2 - 6 * dpr);
+      }
+      ctx.restore();
+    }
+    panel();
+  }
+  let pending = false;
+  const redraw = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } };
+
+  // ---------- side panel ----------
+  const $ = s => document.getElementById(s);
+  function panel() {
+    $("ybVal").textContent = `${yb} mm`;
+    const all = placed.flatMap((f, i) => boltGroups(f, i));
+    $("boltTotal").textContent = placed.length ? `${all.reduce((n, g) => n + g.bolts.length, 0)} bolts in ${placed.length} angle${placed.length > 1 ? "s" : ""}.` : "";
+    const sw = c => `<span class="swatch" style="background:rgb(${c.join(",")})"></span>`;
+    $("legend").innerHTML = colorBy === "valid" ? `${sw(GREEN)}seated ${sw(RED)}not seated` : colorBy === "side" ? `${sw(SIDE_A)}near side ${sw(SIDE_B)}far side` : "";
+    if (selected >= 0) {
+      const gs = boltGroups(placed[selected], selected);
+      $("boltInfo").innerHTML = `<b>${selKind === "bolts" ? "Selected bolts" : "Bolts on this angle"}</b>` + (gs.length
+        ? gs.map(g => `<div class="bolt-row"><span>${g.name}</span><b>${g.label}</b><span class="muted">grip ${g.grip} mm (plies walked along the bolt axis)</span></div>`).join("")
+        : `<div class="muted">None: this pose is not seated.</div>`);
+    } else $("boltInfo").innerHTML = "";
+    $("bDel").disabled = selected < 0; $("bClear").disabled = !placed.length;
+    $("bNext").disabled = $("bAuto").disabled = !(ghost || selected >= 0);
+    if (!ranked) {
+      $("candTitle").textContent = "Candidate poses";
+      $("cands").innerHTML = `<div class="muted">Point at the beam web to start the search${placed.length ? ", or click a placed angle" : ""}.</div>`;
+      $("why").textContent = ""; return;
+    }
+    $("candTitle").textContent = ghost ? "Candidate poses (preview)" : "Candidate poses (selected angle)";
+    $("cands").innerHTML = ranked.map((c, i) => `<div class="cand${c === current ? " on" : ""}">
+        <span class="n">${i + 1}</span><span>${DIR_NAME[c.hi]}<br><span class="muted">${c.reason}</span></span>
+        <span class="st ${c.seated ? "ok" : "no"}">${c.seated ? "VALID" : "INVALID"}</span></div>`).join("");
+    $("why").textContent = current && current.seated
+      ? "Both legs are seated: the web on one side, the column flange on the other."
+      : "This pose is shown for comparison; the search ranks it lower.";
+  }
+
+  // ---------- picking ----------
+  function rayFrom(cx, cy) {
+    const sx = (cx - W / 2) / F, sy = (H / 2 - cy) / F;
+    return { o: eye, d: norm(add(fw, add(mul(rt, sx), mul(up, sy)))) };
+  }
+  function hitBox(r, min, max) {
+    let tn = -Infinity, tf = Infinity, ax = -1;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(r.d[i]) < 1e-12) { if (r.o[i] < min[i] || r.o[i] > max[i]) return null; continue; }
+      let t1 = (min[i] - r.o[i]) / r.d[i], t2 = (max[i] - r.o[i]) / r.d[i];
+      if (t1 > t2) [t1, t2] = [t2, t1];
+      if (t1 > tn) { tn = t1; ax = i; }
+      tf = Math.min(tf, t2);
+      if (tn > tf) return null;
+    }
+    if (tn < 0) return null;
+    const n = [0, 0, 0]; n[ax] = -Math.sign(r.d[ax]);
+    return { t: tn, n, p: add(r.o, mul(r.d, tn)) };
+  }
+  function pick(cx, cy) {
+    setCamera();
+    const r = rayFrom(cx * dpr, cy * dpr);
+    let best = null;
+    const consider = (min, max, extra) => { const h = hitBox(r, min, max); if (h && (!best || h.t < best.t)) best = { ...h, ...extra }; };
+    for (const b of structure(yb)) if (view[b.cat]) consider(b.min, b.max, { tag: b.tag });
+    placed.forEach((f, i) => {
+      if (view.angle) angleBoxes(yb, f.dy, f.side, DIRS[f.hi]).legs.forEach(l => consider(l[0], l[1], { tag: "angle", index: i }));
+      if (view.bolt) boltGroups(f, i).forEach(g => g.bolts.forEach(bt => { const bb = boltBox(bt, g.grip); consider(bb[0], bb[1], { tag: "bolts", index: i }); }));
+    });
+    return best;
+  }
+  function hover(cx, cy) {
+    const h = pick(cx, cy);
+    if (h && h.tag === "web" && Math.abs(h.n[2]) > 0.5 && h.p[0] < BEAM.x0 + 700) {
+      const side = h.n[2] > 0 ? 1 : -1, dy = Math.max(-55, Math.min(55, h.p[1] - yb));
+      if (!ghost || ghost.side !== side) ghostK = 0;
+      ghost = { side, dy };
+      cv.classList.add("hovering");
+    } else { ghost = null; cv.classList.remove("hovering"); }
+    redraw();
+    return h;
+  }
+  function click(cx, cy) {
+    const h = hover(cx, cy);
+    if (ghost && current) {
+      placed.push({ side: ghost.side, dy: ghost.dy, hi: current.hi });
+      selected = placed.length - 1; selKind = "angle"; ghost = null; ghostK = 0;
+    } else if (h && h.tag === "angle" && pickable.angle) { selected = h.index; selKind = "angle"; }
+    else if (h && h.tag === "bolts" && pickable.bolt) { selected = h.index; selKind = "bolts"; }
+    else selected = -1;
+    redraw();
+  }
+
+  // ---------- input ----------
+  const pointers = new Map();
+  let drag = null, pinch0 = 0, lastTouchPlace = 0;
+  cv.addEventListener("pointerdown", e => {
+    cv.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); drag = null; }
+    else drag = { x: e.offsetX, y: e.offsetY, yaw: cam.yaw, pitch: cam.pitch, moved: false, touch: e.pointerType === "touch" };
+  });
+  cv.addEventListener("pointermove", e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch0) { cam.dist = Math.max(700, Math.min(6000, cam.dist * pinch0 / d)); pinch0 = d; redraw(); }
+      return;
+    }
+    if (drag) {
+      const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
+      if (Math.hypot(dx, dy) > 4) drag.moved = true;
+      if (drag.moved) {
+        cam.yaw = drag.yaw - dx * 0.008;
+        cam.pitch = Math.max(-0.2, Math.min(1.35, drag.pitch + dy * 0.006));
+        ghost = null; redraw();
+      }
+    } else if (e.pointerType !== "touch") hover(e.offsetX, e.offsetY);
+  });
+  const end = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch0 = 0;
+    if (drag && !drag.moved && e.type === "pointerup") {
+      // Touch: first tap previews, a second tap on the same side places.
+      if (drag.touch) {
+        const before = ghost && { ...ghost };
+        hover(e.offsetX, e.offsetY);
+        if (ghost && before && before.side === ghost.side && Date.now() - lastTouchPlace > 300) click(e.offsetX, e.offsetY);
+        else if (!ghost) click(e.offsetX, e.offsetY);
+        lastTouchPlace = Date.now();
+      } else click(e.offsetX, e.offsetY);
+    }
+    drag = null;
+  };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", e => { if (e.pointerType !== "touch" && !drag) { ghost = null; cv.classList.remove("hovering"); redraw(); } });
+  cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist = Math.max(700, Math.min(6000, cam.dist * Math.exp(e.deltaY * 0.001))); redraw(); }, { passive: false });
+
+  function nextPose() {
+    if (ghost) { ghostK = (ghostK + 1) % 4; }
+    else if (selected >= 0) {
+      const f = placed[selected], r = search(yb, f.dy, f.side), i = r.findIndex(c => c.hi === f.hi);
+      f.hi = r[(i + 1) % r.length].hi;
+    }
+    redraw();
+  }
+  function bestPose() {
+    if (ghost) ghostK = 0;
+    else if (selected >= 0) { const f = placed[selected]; f.hi = search(yb, f.dy, f.side)[0].hi; }
+    redraw();
+  }
+  $("bNext").onclick = nextPose;
+  $("bAuto").onclick = bestPose;
+  $("bDel").onclick = () => { if (selected >= 0) { placed.splice(selected, 1); selected = -1; redraw(); } };
+  $("bClear").onclick = () => { placed.length = 0; selected = -1; redraw(); };
+  $("yb").oninput = e => {
+    yb = +e.target.value; ghost = null;
+    const c = $("cands"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    redraw();
+  };
+  document.querySelectorAll("[data-view]").forEach(c => c.onchange = () => {
+    view[c.dataset.view] = c.checked;
+    if (!c.checked && selected >= 0 && ((c.dataset.view === "angle" && selKind === "angle") || (c.dataset.view === "bolt" && selKind === "bolts"))) selected = -1;
+    redraw();
+  });
+  document.querySelectorAll("[data-pick]").forEach(c => c.onchange = () => { pickable[c.dataset.pick] = c.checked; redraw(); });
+  document.querySelectorAll("input[name=colorBy]").forEach(r => r.onchange = () => { colorBy = r.value; redraw(); });
+  $("bSize").onchange = e => { boltSize = e.target.value; redraw(); };
+  $("bCount").onchange = e => { boltCount = +e.target.value; redraw(); };
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, select, button")) return;   // let form controls handle their own keys
+    if (e.key === " " || e.key === "Tab") { e.preventDefault(); nextPose(); }
+    else if (e.key === "Delete" || e.key === "Backspace") $("bDel").click();
+    else if (e.key.toLowerCase() === "a") bestPose();
+    else if (e.key === "Escape") { ghost = null; selected = -1; redraw(); }
+  });
+  new ResizeObserver(resize).observe(cv);
+
+  // Start with one angle placed so the scene is never empty.
+  placed.push({ side: 1, dy: 0, hi: search(yb, 0, 1)[0].hi });
+  resize();
+  window.__demo = { search, placed, boltGroups, get yb() { return yb; } };   // for testing
+})();
+</script>
+</body>
+</html>
