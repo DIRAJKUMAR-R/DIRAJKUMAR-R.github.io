@@ -54,7 +54,10 @@
     .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 52vh auto; height: auto; }
     aside { border-left: 0; border-top: 1px solid var(--line); }
   }
-</style>
+html.preview, .preview body{background:transparent;overflow:hidden}
+.preview .app{display:block;height:100vh}.preview .stage{height:100%}
+.preview header,.preview aside,.preview .hint{display:none}
+</style><script>if(location.search.includes('preview'))document.documentElement.classList.add('preview')</script>
 </head>
 <body>
 <div class="app">
@@ -133,6 +136,7 @@
     const t = localStorage.getItem("pf-theme");
     if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark";
   } catch {}
+  const mini=document.documentElement.classList.contains("preview");
   const dark = document.documentElement.dataset.theme === "dark";
 
   // ---------- small vector helpers ----------
@@ -150,8 +154,8 @@
   const PIVOT_X = BEAM.x0 - 15 + ANG.leg / 2;           // roll pivot: middle of the seated leg
   const DIRS = [[-1, 0, 0], [0, 1, 0], [1, 0, 0], [0, -1, 0]];
   const DIR_NAME = ["heel toward column", "heel up", "heel away from column", "heel down"];
-  const steel = dark ? [150, 156, 166] : [176, 182, 192];
-  const beamCol = dark ? [128, 146, 170] : [160, 178, 204];
+  const steel = mini ? [204,222,238] : dark ? [150, 156, 166] : [176, 182, 192];
+  const beamCol = mini ? [168,202,238] : dark ? [128, 146, 170] : [160, 178, 204];
 
   const box = (min, max, color, tag) => ({ min, max, color, tag, cat: tag.startsWith("column") ? "column" : "beam" });
   function structure(yb) {
@@ -272,6 +276,12 @@
   const cam = { yaw: 0.8, pitch: 0.3, dist: 1900, target: [330, 1780, 0] };
 
   // ---------- renderer: z-buffer rasterizer with depth-correct outlines ----------
+  if(mini){
+    Object.assign(cam,{yaw:0.84,pitch:0.44,dist:1240,target:[250,1800,0]});
+    document.addEventListener("keydown",e=>{
+      if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();cam.yaw+=e.key==="ArrowLeft"?-.15:.15;redraw()}
+    });
+  }
   const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   let W = 0, H = 0, dpr = 1, img, px, zb, F;
   function resize() {
@@ -377,7 +387,7 @@
   }
 
   const BLUE = dark ? [110, 162, 255] : [37, 99, 201], GREEN = dark ? [95, 191, 138] : [47, 133, 90], RED = dark ? [255, 122, 107] : [192, 57, 43];
-  const ANGLE_COL = dark ? [214, 170, 92] : [196, 140, 52];
+  const ANGLE_COL = mini ? [255,137,46] : dark ? [214, 170, 92] : [196, 140, 52];
   const BOLT_COL = dark ? [196, 198, 204] : [84, 88, 98];
   const NEUTRAL = dark ? [98, 98, 96] : [196, 196, 192];
   const SIDE_A = dark ? [110, 162, 255] : [56, 112, 214], SIDE_B = dark ? [240, 150, 80] : [214, 110, 40];
@@ -389,7 +399,7 @@
   function draw() {
     if (!px) return;
     setCamera();
-    px.fill(pack(...bgCol)); zb.fill(0);
+    px.fill(mini ? 0 : pack(...bgCol)); zb.fill(0);
     // ground grid hint: a thin base plate under the column
     drawBox([-260, COL.y0 - 20, -260], [260, COL.y0, 260], dark ? [60, 60, 58] : [214, 212, 205]);
     const S = structure(yb);
@@ -515,6 +525,14 @@
   // ---------- input ----------
   const pointers = new Map();
   let drag = null, pinch0 = 0, lastTouchPlace = 0;
+  if(mini){
+    let start;
+    cv.tabIndex=0;
+    cv.setAttribute("aria-label","Steel connection. Drag or use left and right arrows to rotate.");
+    cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,cam.yaw,cam.pitch]};
+    cv.onpointermove=e=>{if(start){cam.yaw=start[2]-(e.clientX-start[0])*.009;cam.pitch=Math.max(-.2,Math.min(1.32,start[3]+(e.clientY-start[1])*.006));redraw()}};
+    cv.onlostpointercapture=()=>start=null;
+  }else{
   cv.addEventListener("pointerdown", e => {
     cv.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
@@ -595,6 +613,7 @@
     else if (e.key.toLowerCase() === "a") bestPose();
     else if (e.key === "Escape") { ghost = null; selected = -1; redraw(); }
   });
+  }
   new ResizeObserver(resize).observe(cv);
 
   // Start with one angle placed so the scene is never empty.

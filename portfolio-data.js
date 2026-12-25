@@ -8,11 +8,11 @@ window.PORTFOLIO = {
   profile: {
     name: "Dirajkumar R",
     initials: "DK",       // shown in the round badge until a photo is added
-    title: ".NET Developer · BIM / CAD Geometry (C# / WPF)",
+    title: "Software Engineer | C# & .NET",
     tagline: "**2+ years of .NET and BIM.** I built the steel-connection engine of a BIM CAD platform: parts that place, orient, cut and re-fit themselves as the 3D model changes. I also lead code reviews and mentor new developers.",
     location: "Chennai, Tamil Nadu, India",
     availability: "Open to relocation: Gulf, UK, Europe and beyond",
-    notice: "Available with one-month notice",
+    notice: "Serving notice period",
     demoUrl: "demo.html",   // interactive 3D connection demo (my own code, not employer code)
     email: "dirajkumarr0@gmail.com",
     phone: "",            // left off the public page on purpose; resume has it
@@ -25,18 +25,15 @@ window.PORTFOLIO = {
   },
 
   stats: [
-    { value: "2+", label: "years building BIM software" },
+    { value: "2+", label: "years in BIM, including my internship" },
     { value: "6", label: "product subsystems shipped end to end" },
-    { value: "500", label: "commits on the connection engine I lead" },
-    { value: "89", label: "safety-net tests written before a risky refactor" }
+    { value: "4", label: "services extracted from one module" },
+    { value: "89", label: "regression tests before refactoring" }
   ],
 
   about: [
-    ".NET developer with 2+ years in BIM software at **RGS Construction Technologies**, Chennai. I joined as an intern in June 2024 and went full-time in May 2025.",
-    "I work on the company's **steel-detailing BIM CAD platform** (C#/.NET 8, WPF + VTK), across three repositories: core entities and geometry, the connection engine, and the desktop application.",
-    "Since Dec 2025 I have been the main author of the **Fitting / connection engine**. It places clip angles, shear plates, end and base plates and stiffeners onto steel members by mating faces. Each part is then auto-oriented, trimmed to the available face, cut into its parent where needed, validated, and re-computed whenever the model moves.",
-    "Before that I shipped the fastener/bolt subsystem, part marking and numbering, the filter system, an internal tool-authoring app, the WPF property-editor framework, modelling tools and 2D drafting dimensions.",
-    "I also review code, mentor fresher developers in C#, MVVM and vector maths, and onboard new team members to the architecture. I'm looking for roles at AEC and BIM software companies, in India or abroad."
+    "I joined **RGS Construction Technologies** in Chennai as an intern in June 2024 and became a full-time .NET developer in May 2025. I work across the geometry engine, data model and WPF interface of a steel detailing application.",
+    "I enjoy the moment a bug becomes a test I can repeat. I also lead code reviews and mentor developers in C#, MVVM and vector maths."
   ],
 
   experienceLead: "",
@@ -47,7 +44,7 @@ window.PORTFOLIO = {
       location: "Chennai, Tamil Nadu",
       start: "May 2025",
       end: "Present",
-      open: true,
+      open: false,
       summary: "A steel-detailing BIM CAD platform (C#/.NET 8, WPF, VTK) in three repositories: core (entities, data, geometry), the connection engine, and the desktop app and workflows.",
       highlights: [
         "Main author of the steel **connection/fitting engine** (about 500 commits across 3 repos): face-mating placement, auto-orientation, CSG cuts, live re-computation.",
@@ -83,12 +80,12 @@ window.PORTFOLIO = {
     }
   ],
 
-  projectsLead: "My three strongest projects first. Click a card for the problem, what I built and the outcome.",
+  projectsLead: "Explore the design decisions, trade-offs and results behind each project.",
   projectsInitial: 3,   // cards shown before "Show all projects"
   // Each project may have media: [{ src: "media/file.gif", caption: "..." }] (png, jpg, gif, webp or mp4).
   projects: [
     {
-      title: "Fitting / connection engine",
+      title: "Steel connection engine",
       link: "demo.html", linkLabel: "Try the 3D demo",
       period: "Dec 2025 – Nov 2026",
       featured: true,
@@ -106,7 +103,7 @@ window.PORTFOLIO = {
       tech: ["C#", "Linear algebra", "CSG", "Clipper", "VTK", "NUnit"]
     },
     {
-      title: "Configured-face orientation search",
+      title: "Automatic fitting orientation",
       link: "demo.html", linkLabel: "Try the 3D demo",
       featured: true,
       period: "Sep 2026",
@@ -124,7 +121,7 @@ window.PORTFOLIO = {
       tech: ["Ray–plane intersection", "Rotation matrices", "C#"]
     },
     {
-      title: "Golden-master test net",
+      title: "Regression testing a geometry engine",
       featured: true,
       period: "Aug 2026",
       tags: ["Testing", "Architecture"],
@@ -330,7 +327,7 @@ window.PORTFOLIO = {
     title: "Activity",
     caption: "Commits per month across three repositories, Aug 2024 – Nov 2026. Blue = connection-engine period.",
     showValues: true,
-    legend: [{ label: "Earlier subsystems" }, { label: "Fitting / connection engine", highlight: true }],
+    legend: [{ label: "Earlier subsystems" }, { label: "Steel connection engine", highlight: true }],
     data: [
       { label: "Aug 24", value: 1 }, { label: "Sep 24", value: 31 }, { label: "Oct 24", value: 30 }, { label: "Nov 24", value: 10 },
       { label: "Dec 24", value: 6 }, { label: "Jan 25", value: 10 }, { label: "Feb 25", value: 10 }, { label: "Mar 25", value: 15 },
@@ -355,7 +352,7 @@ window.PORTFOLIO = {
 
   contact: {
     headline: "Let's build something precise",
-    text: "Open to roles in AEC, CAD/BIM software, computational geometry and engineering tools, in India or abroad."
+    text: "I’m looking for software engineering roles in C#, .NET, desktop applications and CAD/BIM. Based in Chennai and open to relocation in India or abroad."
   },
   footerNote: ""
 };

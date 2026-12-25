@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dirajkumar R — .NET Developer · BIM / CAD Geometry</title>
+<title>Dirajkumar R — Software Engineer | C# &amp; .NET</title>
 <!--
   Interactive portfolio template.
   Page content is rendered from portfolio-data.js (window.PORTFOLIO). Sections with no data are hidden.
@@ -14,10 +14,10 @@
 <meta name="keywords" content=".NET developer, C#, WPF, MVVM, BIM software developer, structural steel detailing, 3D geometry, computational geometry, CAD software, AEC">
 <meta name="author" content="Dirajkumar R">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dirajkumar R — .NET Developer · BIM / CAD Geometry">
+<meta property="og:title" content="Dirajkumar R — Software Engineer | C# &amp; .NET">
 <meta property="og:description" content="2+ years of .NET and BIM. Built the steel-connection engine of a BIM CAD platform. Projects, bug stories and a live 3D demo.">
-<meta property="og:image" content="og-image.png">
-<meta property="og:url" content="">
+<meta property="og:image" content="https://dirajkumar-r.github.io/og-image.png">
+<meta property="og:url" content="https://dirajkumar-r.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2563c9">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563c9'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EDK%3C/text%3E%3C/svg%3E">
@@ -227,21 +227,36 @@
   }
 </style>
 <script src="portfolio-data.js"></script>
+<link rel="canonical" href="https://dirajkumar-r.github.io/">
+<link rel="stylesheet" href="studio.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Dirajkumar R","jobTitle":"Software Engineer","url":"https://dirajkumar-r.github.io/","sameAs":["https://www.linkedin.com/in/dirajforge","https://github.com/DIRAJKUMAR-R"]}</script>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <a class="brand" href="#top" id="brand"></a>
-  <div class="links" id="navLinks"></div>
-  <button class="icon-btn" id="printBtn" title="Print / save as PDF">PDF</button>
-  <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
+  <button id="menu" class="icon-btn" aria-expanded="false" aria-controls="navLinks">Menu</button><div class="links" id="navLinks"></div>
+  <button class="icon-btn" id="printBtn" title="Print / save as PDF">Print</button>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch colour theme" title="Toggle theme">◐</button>
 </div></nav>
 
 <main id="top">
-  <header class="hero wrap" id="hero"></header>
+  <header class="hero wrap" id="hero">
+<div class="hero-grid"><div>
+<div class="status">Serving notice &nbsp; / &nbsp; Chennai, India</div>
+<h1>Dirajkumar R<span>.</span></h1>
+<div class="title">Software Engineer · C# &amp; .NET</div>
+<p class="tagline">I build desktop software for 3D design. My connection engine keeps steel parts aligned as engineers move beams and columns.</p>
+<div class="actions"><a class="btn primary" href="demo.html">Explore 3D demo <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><a class="btn" href="resume.pdf">Résumé ↓</a></div>
+<div class="social"><a href="mailto:dirajkumarr0@gmail.com">Email</a><a href="https://www.linkedin.com/in/dirajforge">LinkedIn <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><a href="https://github.com/DIRAJKUMAR-R">GitHub <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></div>
+</div>
+<div class="model"><iframe src="demo.html?preview" title="Rotatable steel connection"></iframe>
+<div class="plate">FIG. 01 &nbsp; / &nbsp; STEEL CONNECTION</div>
+<div class="orbit">⟲ &nbsp; Drag to rotate</div><a class="launch" aria-label="Open full 3D demo" href="demo.html"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M3 3H13V13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></div></div>
+</header><noscript><div class="wrap">Enable JavaScript for interactive projects and the 3D model. My résumé and contact links are available above.</div></noscript>
   <div class="wrap" id="statsWrap"></div>
+  <section class="wrap" id="projects" data-nav="Projects"></section>
   <section class="wrap" id="about" data-nav="About"></section>
   <section class="wrap" id="experience" data-nav="Experience"></section>
-  <section class="wrap" id="projects" data-nav="Projects"></section>
   <section class="wrap" id="cases" data-nav="Problems solved"></section>
   <section class="wrap" id="process" data-nav="How I work"></section>
   <section class="wrap" id="testimonials" data-nav="Recommendations"></section>
@@ -252,7 +267,7 @@
 </main>
 <footer class="wrap" id="footer"></footer>
 
-<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+<div class="modal-bg" id="modalBg" role="dialog" aria-label="Project case study" aria-modal="true">
   <div class="modal" id="modal"></div>
 </div>
 
@@ -274,7 +289,7 @@
 
   // theme
   const savedTheme = (() => { try { return localStorage.getItem("pf-theme"); } catch { return null; } })();
-  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark":"light");
   $("#themeBtn").onclick = () => {
     const dark = document.documentElement.dataset.theme
       ? document.documentElement.dataset.theme === "dark"
@@ -289,24 +304,12 @@
 
   // hero
   const links = (p.links || []).map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
-  $("#hero").innerHTML = `
-    <div class="hero-grid">
-      <div>
-        <h1>${esc(p.name || "Your Name")}</h1>
-        <p class="title">${esc(p.title || "")}</p>
-        <p class="tagline">${rich(p.tagline || "")}</p>
-        <div class="meta">${[p.location, p.availability, p.notice].filter(Boolean).map(m => `<span class="chip">${esc(m)}</span>`).join("")}</div>
-        <div class="actions">
-          ${p.email ? `<a class="btn primary" href="mailto:${esc(p.email)}">Contact me</a>` : ""}
-          ${p.demoUrl ? `<a class="btn demo" href="${esc(p.demoUrl)}">▶ Try the 3D demo</a>` : ""}
-          ${p.resumeUrl ? `<a class="btn" href="${esc(p.resumeUrl)}" target="_blank" rel="noopener">Résumé</a>` : ""}
-          ${links}
-        </div>
-      </div>
-      ${p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="${esc(p.name)}">`
-        : p.name ? `<div class="avatar" aria-hidden="true">${esc(p.initials || p.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase())}</div>` : ""}
-    </div>`;
-
+  $("#menu").onclick=()=>{
+    const open=$("#navLinks").classList.toggle("visible");
+    $("#menu").setAttribute("aria-expanded",open);
+  };
+  $("#navLinks").onclick=()=>{if($("#navLinks").classList.contains("visible"))$("#menu").click()};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && $("#navLinks").classList.contains("visible"))$("#menu").click()});
   // stats
   if (has(D.stats)) {
     $("#statsWrap").innerHTML = `<div class="stats">${D.stats.map(s =>
@@ -336,11 +339,11 @@
   if (has(D.projects)) {
     const tags = [...new Set(D.projects.flatMap(x => x.tags || []))];
     let activeTag = "All", query = "";
-    $("#projects").innerHTML = `<h2>Projects</h2><p class="lead">${esc(D.projectsLead || "Click a card for the full story.")}</p>
-      <div class="filters" id="pFilters">
+    $("#projects").innerHTML = `<h2>Engineering projects</h2><p class="lead">${esc(D.projectsLead || "Click a card for the full story.")}</p>
+      <details class="filterMenu"><summary>Filter or search projects</summary><div class="filters" id="pFilters">
         ${["All", ...tags].map(t => `<button class="filter${t === "All" ? " on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}
         <input class="search" id="pSearch" type="search" placeholder="Search projects…" aria-label="Search projects">
-      </div><div class="grid" id="pGrid"></div><div class="show-all" id="pMore"></div>`;
+      </div></details><div class="grid" id="pGrid"></div><div class="show-all" id="pMore"></div>`;
     let showAll = false;
     const initial = D.projectsInitial || 0;
     const draw = () => {
@@ -376,7 +379,11 @@
     draw();
   } else hide("projects");
 
+  let previous;
   function openProject(x) {
+    previous=document.activeElement;
+    $("main").inert=true; $("nav").inert=true;
+    $("#modal").scrollTop=0;
     const list = (title, arr) => has(arr) ? `<h4>${title}</h4><ul class="tight">${arr.map(t => `<li>${rich(t)}</li>`).join("")}</ul>` : "";
     const para = (title, t) => t ? `<h4>${title}</h4><p style="margin:0">${rich(t)}</p>` : "";
     $("#modal").innerHTML = `
@@ -385,6 +392,7 @@
       <h3>${esc(x.title)}</h3>
       <p style="color:var(--muted);margin:0">${rich(x.summary || "")}</p>
       ${has(x.media) ? `<div class="gallery">${x.media.map(m => `<figure>${mediaTag(m)}${m.caption ? `<figcaption>${rich(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
+      ${x===D.projects[0]?'<h4>How a placement updates</h4><div class="flow"><span>Model edit</span> → <span>Find faces</span> → <span>Rank poses</span> → <span>Check fit</span> → <span>Redraw</span></div>':''}
       ${para("Problem", x.problem)}
       ${list("What I built", x.approach)}
       ${para("Outcome", x.outcome)}
@@ -396,7 +404,7 @@
     $("#mClose").focus();
     $("#mClose").onclick = closeModal;
   }
-  function closeModal() { $("#modalBg").classList.remove("open"); document.body.style.overflow = ""; }
+  function closeModal() { if(!$("#modalBg").classList.contains("open"))return; $("main").inert=false;$("nav").inert=false;previous?.focus(); $("#modalBg").classList.remove("open"); document.body.style.overflow = ""; }
   $("#modalBg").addEventListener("click", e => { if (e.target.id === "modalBg") closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
@@ -489,7 +497,7 @@
 
   // nav built from sections that survived
   const secs = [...document.querySelectorAll("section[data-nav]")];
-  $("#navLinks").innerHTML = secs.map(s => `<a href="#${s.id}" data-for="${s.id}">${esc(s.dataset.nav)}</a>`).join("");
+  $("#navLinks").innerHTML = secs.filter(s=>["projects","experience","cases","skills","contact"].includes(s.id)).map(s => `<a href="#${s.id}" data-for="${s.id}">${esc(s.dataset.nav)}</a>`).join("");
   const navObs = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) document.querySelectorAll("#navLinks a").forEach(a => a.classList.toggle("active", a.dataset.for === e.target.id));
   }), { rootMargin: "-40% 0px -55% 0px" });
@@ -510,7 +518,7 @@
   const revObs = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     e.target.classList.add("in");
-    e.target.querySelectorAll("[data-count]").forEach(countUp);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)e.target.querySelectorAll("[data-count]").forEach(countUp);
     revObs.unobserve(e.target);
   }), { threshold: .12 });
   document.querySelectorAll(".reveal").forEach(el => revObs.observe(el));
